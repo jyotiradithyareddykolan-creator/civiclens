@@ -32,7 +32,7 @@ def eval_op(op: str, user, required) -> bool | None:
         if op == "gt":
             return user > required
         if op == "lte":
-            return user <= required
+            return user < required
         if op == "gte":
             return user >= required
         if op == "eq":
@@ -40,7 +40,7 @@ def eval_op(op: str, user, required) -> bool | None:
         if op == "in":
             return norm(str(user)) in [norm(str(x)) for x in required]
         if op == "between":
-            return required[0] <= user <= required[1]
+            return required[0] <= user < required[1]
         if op == "not_contains":
             if not isinstance(user, list):
                 return None
@@ -79,7 +79,7 @@ def _cite(rule: dict, store, lang: str) -> dict:
     return {
         "doc_id": d["id"], "passage_id": rule["passage_id"], "doc_title": d["title"], "authority": d["authority"],
         "section": p["section"] if p else None,
-        "text": None if (not p or p["flagged"]) else p["text"],
+        "text": p["text"] if p else None,
         "evidence": rule.get("evidence"), "flagged": bool(p and p["flagged"]),
         "publication_date": d.get("publication_date"), "effective_date": d.get("effective_date"),
         "last_checked": d.get("last_checked"), "url": d.get("url"), "demo": d.get("demo", False),
@@ -288,7 +288,7 @@ def evaluate(scheme: dict, profile: dict, lang: str = "en", doc_ids: list[str] |
     n_sat = sum(c["status"] == "satisfied" for c in mand)
     n_not = sum(c["status"] == "not_satisfied" for c in mand)
     n_unk = sum(c["status"] in ("unknown", "conflicting") for c in mand)
-    if n_not:
+    if n_not > 1:
         status = "likely_ineligible"
     elif n_unk:
         status = "undetermined"
